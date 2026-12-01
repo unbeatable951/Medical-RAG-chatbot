@@ -1,0 +1,20 @@
+# Render Blueprint. Create the service via "New > Blueprint" or copy these
+# values into the dashboard (Build Command / Start Command / Environment).
+services:
+  - type: web
+    name: medical-rag-chatbot
+    runtime: python
+    # NOTE: the free plan has 512 MB RAM. PyTorch + the embedding model + a
+    # 37k-vector FAISS index usually needs more, so use "starter" (or higher)
+    # if the service is killed with "Out of memory".
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GROQ_API_KEY
+        sync: false          # set the real key in the Render dashboard
+      - key: HF_HOME
+        value: /opt/render/project/.cache/huggingface
