@@ -1,7 +1,18 @@
 
+import os
 import time
+
 import gradio as gr
-import spaces
+
+# `spaces` only exists on Hugging Face Spaces (ZeroGPU). On Render or a local
+# machine it is not installed, so fall back to a no-op decorator instead of
+# crashing at import time.
+try:
+    import spaces
+    gpu_decorator = spaces.GPU(duration=10)
+except ImportError:
+    def gpu_decorator(fn):
+        return fn
 
 from generation.rag_chain import MedicalRAGChain
 
@@ -19,7 +30,7 @@ rag_chain = None
 # ZEROGPU COMPATIBILITY
 # ---------------------------------------------------------
 
-@spaces.GPU(duration=10)
+@gpu_decorator
 def zerogpu_check():
     """
     Minimal ZeroGPU compatibility handler.
@@ -256,7 +267,12 @@ with gr.Blocks(title=PAGE_TITLE) as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    # Render injects the port to listen on via $PORT and needs 0.0.0.0.
+    # The 7860 default keeps Hugging Face Spaces and local runs working.
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+    )
 
 
 # import streamlit as st
